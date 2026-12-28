@@ -1,0 +1,8 @@
+{
+  "appId": "com.wzry.skinatlas",
+  "appName": "王者皮肤图鉴",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0b0f18"
+  }
+}

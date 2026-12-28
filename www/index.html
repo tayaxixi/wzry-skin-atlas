@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f18" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>王者皮肤图鉴</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- 图鉴页 -->
+    <section id="page-catalog" class="page active">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">王</div>
+          <div>
+            <h1>王者皮肤图鉴</h1>
+            <p id="data-meta">正在加载数据…</p>
+          </div>
+        </div>
+        <div class="progress-pill" id="top-progress" title="皮肤收集进度">0 / 0</div>
+      </header>
+
+      <div class="sticky-panel">
+        <div class="search-row">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+            <input id="search-input" type="search" placeholder="搜索英雄、拼音或皮肤名" autocomplete="off" />
+          </div>
+          <button id="filter-toggle" class="icon-btn" type="button" aria-label="筛选">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+            <span id="filter-badge" class="badge hidden">1</span>
+          </button>
+        </div>
+        <div class="chips" id="role-chips"></div>
+        <div class="chips sub-chips hidden" id="status-chips">
+          <button class="chip" data-status="all">全部状态</button>
+          <button class="chip" data-status="owned">✓ 已拥有</button>
+          <button class="chip" data-status="wanted">⭐ 想要</button>
+          <button class="chip" data-status="loved">♥ 置顶皮肤</button>
+          <button class="chip" data-status="heroLoved">♥ 置顶英雄</button>
+          <button class="chip" data-status="unowned">未拥有</button>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <span id="hero-count">英雄列表</span>
+        <span class="hint">点击英雄查看全部皮肤</span>
+      </div>
+      <div class="hero-grid" id="hero-grid"></div>
+      <div class="empty-state hidden" id="empty-hero">
+        <div class="empty-icon">✦</div>
+        <p>没有找到符合条件的英雄</p>
+      </div>
+      <div class="bottom-space"></div>
+    </section>
+
+    <!-- 我的收藏页 -->
+    <section id="page-mine" class="page">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">王</div>
+          <div>
+            <h1>我的收集</h1>
+            <p>标记记录保存在本机</p>
+          </div>
+        </div>
+      </header>
+      <div class="summary-card">
+        <div class="summary-top">
+          <div class="summary-label">全皮肤收集进度</div>
+          <div class="summary-percent" id="summary-percent">0%</div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="summary-fill"></div></div>
+        <div class="summary-stats">
+          <div><strong id="stat-owned">0</strong><span>已拥有</span></div>
+          <div><strong id="stat-wanted">0</strong><span>⭐ 想要</span></div>
+          <div><strong id="stat-loved">0</strong><span>♥ 置顶</span></div>
+          <div><strong id="stat-total">0</strong><span>皮肤总数</span></div>
+        </div>
+      </div>
+      <div class="segmented" id="mine-tabs">
+        <button class="seg active" data-tab="owned">✓ 已拥有</button>
+        <button class="seg" data-tab="wanted">⭐ 想要</button>
+        <button class="seg" data-tab="loved">♥ 置顶</button>
+      </div>
+      <div class="skin-grid" id="mine-grid"></div>
+      <div class="empty-state hidden" id="empty-mine">
+        <div class="empty-icon">✦</div>
+        <p id="empty-mine-text">还没有标记的皮肤</p>
+      </div>
+      <div class="data-tools">
+        <button id="export-btn" type="button">导出标记数据</button>
+        <button id="import-btn" type="button">导入标记数据</button>
+        <input id="import-file" type="file" accept="application/json" class="hidden" />
+      </div>
+      <div class="bottom-space"></div>
+    </section>
+
+    <!-- 英雄详情覆盖层 -->
+    <section id="page-hero" class="page overlay-page">
+      <div class="hero-banner" id="hero-banner">
+        <img id="hero-banner-img" alt="" referrerpolicy="no-referrer" />
+        <div class="banner-shade"></div>
+        <div class="overlay-topbar">
+          <button class="round-btn" data-back type="button" aria-label="返回">←</button>
+          <div class="overlay-title" id="hero-detail-title"></div>
+          <div class="overlay-progress" id="hero-detail-progress"></div>
+        </div>
+        <div class="hero-info">
+          <div class="hero-tags" id="hero-tags"></div>
+          <div class="hero-name-row">
+            <h2 id="hero-detail-name"></h2>
+            <button class="hero-love-btn" id="hero-love-btn" type="button" aria-label="置顶该英雄" title="置顶到图鉴列表最上方">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 4.6 13a5 5 0 0 1 7.4-6.7 5 5 0 0 1 7.4 6.7z"/></svg>
+            </button>
+          </div>
+          <p id="hero-detail-sub"></p>
+        </div>
+      </div>
+      <div class="detail-bar">
+        <span id="skin-count-text">全部皮肤</span>
+        <span class="hint">点开皮肤可标记状态</span>
+      </div>
+      <div class="skin-grid detail-grid" id="skin-grid"></div>
+      <div class="empty-state hidden" id="empty-skin">
+        <div class="empty-icon">✦</div>
+        <p>官方资料库暂未收录该英雄的皮肤</p>
+      </div>
+      <div class="bottom-space"></div>
+    </section>
+
+    <!-- 皮肤大图覆盖层 -->
+    <section id="page-skin" class="page overlay-page skin-viewer">
+      <div class="viewer-topbar">
+        <button class="round-btn" data-back type="button" aria-label="返回">←</button>
+        <div class="viewer-counter" id="viewer-counter"></div>
+        <button class="round-btn" id="preview-color" type="button" aria-label="临时彩色预览" title="临时查看彩色，返回后恢复黑白">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div class="viewer-stage" id="viewer-stage">
+        <img id="viewer-img" alt="" referrerpolicy="no-referrer" />
+        <button class="nav-arrow prev" id="prev-skin" type="button" aria-label="上一款">‹</button>
+        <button class="nav-arrow next" id="next-skin" type="button" aria-label="下一款">›</button>
+      </div>
+      <div class="viewer-panel">
+        <div class="viewer-heading">
+          <div>
+            <div class="viewer-hero" id="viewer-hero"></div>
+            <h2 id="viewer-name"></h2>
+          </div>
+          <span class="quality-tag" id="viewer-quality"></span>
+        </div>
+        <p class="viewer-quote" id="viewer-quote"></p>
+        <div class="viewer-meta" id="viewer-meta"></div>
+        <div class="mark-actions">
+          <button class="mark-btn owned" id="mark-owned" type="button">✓ 已拥有</button>
+          <button class="mark-btn wanted" id="mark-wanted" type="button">⭐ 想要</button>
+          <button class="mark-btn loved" id="mark-loved" type="button">♥ 置顶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部导航 -->
+    <nav class="tabbar" id="tabbar">
+      <button class="tab active" data-nav="catalog" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg>
+        <span>图鉴</span>
+      </button>
+      <button class="tab" data-nav="mine" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 20.9l1.1-6.5-4.7-4.6 6.5-.9z"/></svg>
+        <span>我的收集</span>
+      </button>
+    </nav>
+    <div id="toast" class="toast"></div>
+  </div>
+  <script src="data/catalog.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

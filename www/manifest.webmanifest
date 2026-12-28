@@ -1,0 +1,13 @@
+{
+  "name": "王者皮肤图鉴",
+  "short_name": "皮肤图鉴",
+  "description": "按英雄分类浏览王者荣耀全皮肤，标记已拥有与想要",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0b0f18",
+  "theme_color": "#0b0f18",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
