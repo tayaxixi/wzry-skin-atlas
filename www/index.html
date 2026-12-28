@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>王者皮肤图鉴</title>
   <link rel="manifest" href="manifest.webmanifest" />
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -179,7 +180,9 @@
     </nav>
     <div id="toast" class="toast"></div>
   </div>
+  <script src="vendor/capacitor.js"></script>
   <script src="data/catalog.js"></script>
+  <script src="sync.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

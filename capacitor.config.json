@@ -2,6 +2,11 @@
   "appId": "com.wzry.skinatlas",
   "appName": "王者皮肤图鉴",
   "webDir": "www",
+  "server": {
+    "url": "https://wzry-skin-atlas.app.workbuddy.host/?sharecode=3QKFGUWL7X",
+    "cleartext": false
+  },
+  "allowNavigation": ["wzry-skin-atlas.app.workbuddy.host"],
   "android": {
     "backgroundColor": "#0b0f18"
   }

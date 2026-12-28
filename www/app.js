@@ -3,16 +3,23 @@
 
   var CATALOG = window.WZRY_CATALOG || { heroes: [], roles: [], generated: "", skinCount: 0 };
   var STORAGE_KEY = "wzry_skin_marks_v1";
-  var HEROES = CATALOG.heroes;
+  var HEROES = [];
   var HERO_BY_NAME = {};
   var SKIN_BY_ID = {};
-  HEROES.forEach(function (h) {
-    HERO_BY_NAME[h.name] = h;
-    h.skins.forEach(function (s) {
-      s.heroName = h.name;
-      SKIN_BY_ID[s.id] = s;
+  function rebuildIndex() {
+    HEROES = CATALOG.heroes || [];
+    HERO_BY_NAME = {};
+    SKIN_BY_ID = {};
+    HEROES.forEach(function (h) {
+      HERO_BY_NAME[h.name] = h;
+      h.skins.forEach(function (s) {
+        s.heroName = h.name;
+        SKIN_BY_ID[s.id] = s;
+      });
     });
-  });
+  }
+  rebuildIndex();
+  var syncState = { mode: "builtin" };
 
   var marks = loadMarks();
   var ui = {
@@ -351,6 +358,7 @@
     });
     renderHeroes();
   });
+  $("data-meta").addEventListener("click", function () { syncNow(true); });
   $("filter-toggle").addEventListener("click", function () {
     ui.showStatusFilter = !ui.showStatusFilter;
     $("status-chips").classList.toggle("hidden", !ui.showStatusFilter);
@@ -441,12 +449,65 @@
     if (Math.abs(dx) > 45) switchSkin(dx < 0 ? 1 : -1);
   }, { passive: true });
 
+  /* ---------- 官方数据自动同步 ---------- */
+  function applyCatalog(catalog, mode) {
+    if (!catalog || !Array.isArray(catalog.heroes) || catalog.heroes.length < 50) return false;
+    CATALOG = catalog;
+    rebuildIndex();
+    syncState = { mode: mode };
+    if (ui.currentHero) {
+      ui.currentHero = HERO_BY_NAME[ui.currentHero.name] || null;
+      if (!ui.currentHero) { ui.currentSkinId = null; showPage("catalog", false); }
+    }
+    if (ui.currentSkinId && !SKIN_BY_ID[ui.currentSkinId]) {
+      ui.currentSkinId = null;
+      showPage("catalog", false);
+    }
+    renderAll();
+    if (ui.page === "hero") renderHeroDetail();
+    if (ui.page === "skin") renderSkinViewer();
+    return true;
+  }
+
+  function syncNow(manual) {
+    if (!window.WZRY_SYNC) return Promise.resolve();
+    if (!window.WZRY_SYNC.isNative()) {
+      if (manual) toast("网页预览用内置快照，App 内会自动同步");
+      return Promise.resolve();
+    }
+    if (syncState.mode === "syncing") return Promise.resolve();
+    var prev = syncState.mode;
+    syncState = { mode: "syncing" };
+    renderMeta();
+    return window.WZRY_SYNC.fetchLatest().then(function (catalog) {
+      applyCatalog(catalog, "live");
+      if (manual) toast("已同步官方最新数据 · " + catalog.heroCount + " 英雄 / " + catalog.skinCount + " 皮肤");
+    }).catch(function () {
+      syncState = { mode: prev };
+      renderMeta();
+      if (manual) toast("同步失败，已保留当前数据");
+    });
+  }
+
+  function renderMeta() {
+    var prefix = { live: "已同步", syncing: "正在同步…", cache: "缓存数据", builtin: "内置快照" }[syncState.mode] || "官方数据";
+    var tail = window.WZRY_SYNC && !window.WZRY_SYNC.isNative() ? " · App 内自动更新" : " · 点击刷新";
+    $("data-meta").textContent = prefix + " · " + CATALOG.heroCount + " 英雄 / " + CATALOG.skinCount + " 皮肤 · " + (CATALOG.generated || "") + tail;
+  }
+
   function renderAll() {
-    $("data-meta").textContent = "官方数据 · " + CATALOG.heroCount + " 英雄 / " + CATALOG.skinCount + " 皮肤 · " + CATALOG.generated;
+    renderMeta();
     renderRoles();
     renderHeroes();
     renderTopProgress();
     renderMine();
   }
   renderAll();
+
+  /* 启动即自动同步：先显示内置快照，再依次应用本地缓存与线上最新清单 */
+  var cached = window.WZRY_SYNC && window.WZRY_SYNC.readCache();
+  if (cached && String(cached.generated || "") >= String(CATALOG.generated || "")) {
+    applyCatalog(cached, "cache");
+  }
+  syncNow(false);
 })();
