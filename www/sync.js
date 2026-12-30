@@ -9,9 +9,13 @@
 
   var URL_SKIN = "https://pvp.qq.com/zlkdatasys/heroskinlist.json";
   var URL_ROLE = "https://pvp.qq.com/web201605/js/herolist.json";
-  var CACHE_KEY = "wzry_catalog_cache_v1";
+  var CACHE_KEY = "wzry_catalog_cache_v3";
   var ROLE_MAP = { "1": "战士", "2": "法师", "3": "坦克", "4": "刺客", "5": "射手", "6": "辅助" };
+  var ROLE_SUFFIX = { "(战士)": "战士", "(法师)": "法师", "(坦克)": "坦克", "(刺客)": "刺客", "(射手)": "射手", "(辅助)": "辅助",
+                      "（战士）": "战士", "（法师）": "法师", "（坦克）": "坦克", "（刺客）": "刺客", "（射手）": "射手", "（辅助）": "辅助" };
   var ROLES = ["战士", "法师", "坦克", "刺客", "射手", "辅助"];
+  var QUALITY_RANKS = ["荣耀典藏", "珍品无双", "无双限定", "珍品传说", "传说限定", "史诗限定", "勇者限定",
+                       "传说", "史诗", "无双", "勇者", "伴生"];
 
   function today() {
     var d = new Date();
@@ -50,6 +54,35 @@
     return String(value || "").split("&")[0].trim();
   }
 
+  function cleanQuality(value) {
+    var q = String(value || "").trim();
+    if (!q) return "";
+    for (var i = 0; i < QUALITY_RANKS.length; i++) {
+      if (q.indexOf(QUALITY_RANKS[i]) >= 0) return QUALITY_RANKS[i];
+    }
+    return q.split("（")[0].trim();
+  }
+
+  function cleanClassify(value) {
+    var label = String(value || "").trim();
+    if (!label) return "";
+    label = label.split("(")[0].split("（")[0].trim();
+    if (label === "FMVP/gold" || label === "FMVP/blue") return "FMVP";
+    if (/^(战令限定|KPL限定|五五朋友节)1$/.test(label)) label = label.slice(0, -1);
+    return label;
+  }
+
+  function heroRole(h, roleByName) {
+    var name = h.yxmclb_9965 || "";
+    var role = ROLE_MAP[String(h.zzy_2397 || "")] || "";
+    if (!role) {
+      for (var suf in ROLE_SUFFIX) {
+        if (name.slice(-suf.length) === suf) { role = ROLE_SUFFIX[suf]; break; }
+      }
+    }
+    return role || roleByName[name] || "其他";
+  }
+
   /* Mirrors scripts/build_catalog.py exactly so live data matches the bundled snapshot. */
   function buildCatalog(src, legacy) {
     if (!src || !Array.isArray(src.yxlb20_2489) || !Array.isArray(src.pflb20_3469) || src.yxlb20_2489.length < 50) {
@@ -85,11 +118,13 @@
       var baseId = sid, n = 2;
       while (seenIds[sid]) { sid = baseId + "__" + n; n++; }
       seenIds[sid] = true;
+      var classifyMap = window.WZRY_SKIN_CLASSIFY || {};
+      var quality = cleanQuality(s.pfpzlb_3289) || cleanClassify(classifyMap[heroName] && classifyMap[heroName][skinName]);
       list.push({
         id: sid,
         name: skinName,
         order: order,
-        quality: s.pfpzlb_3289 || "",
+        quality: quality,
         date: s.sxsjlb_1516 || "",
         acquire: s.hqfs_8609 || "",
         quote: s.yjhjsl_5003 || "",
@@ -102,18 +137,36 @@
 
     var heroes = rawHeroes.map(function (h) {
       var name = h.yxmclb_9965;
+      var heroId = h.yxid_a7 || "";
       var skins = (skinsByHero[name] || []).sort(function (a, b) {
         return (a.order - b.order) || String(a.date).localeCompare(String(b.date));
       }).map(function (s) {
         delete s._rawLen;
         return s;
       });
+      // Official skin list omits the default skin; the hero record itself carries
+      // the original-skin artwork on the same CDN fields.
+      var original = {
+        id: "orig_" + heroId,
+        name: "原皮",
+        order: -1,
+        quality: "原皮",
+        date: "",
+        acquire: "英雄初始皮肤",
+        quote: h.yjhjsl_5003 || "",
+        thumb: h.yxtxlb_8443 || "",
+        image: h.fmlb_4536 || "",
+        banner: h.fmb1lb_5300 || "",
+        isOriginal: true
+      };
+      if (skins.some(function (s) { return s.id === original.id; })) original.id += "_hero";
+      skins.unshift(original);
       return {
-        id: h.yxid_a7 || "",
+        id: heroId,
         name: name,
         pinyin: h.yxpymc_4614 || "",
         title: cleanTitle(h.pfmclb_5571) || titleByName[name] || "",
-        role: roleByName[name] || "其他",
+        role: heroRole(h, roleByName),
         thumb: h.yxtxlb_8443 || "",
         image: h.fmlb_4536 || "",
         banner: h.fmb1lb_5300 || "",

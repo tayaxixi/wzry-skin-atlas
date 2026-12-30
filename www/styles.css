@@ -160,7 +160,15 @@ img { display: block; width: 100%; }
   background: linear-gradient(145deg, #1f2940, #121826);
   overflow: hidden;
 }
-.hero-thumb img { height: 100%; object-fit: cover; object-position: center 18%; }
+.hero-thumb img { height: 100%; object-fit: cover; object-position: center 18%; transition: filter .2s; }
+/* 主页展示皮肤未拥有时黑白，已拥有时彩色 */
+.hero-thumb.is-unowned img { filter: grayscale(1) contrast(.95); }
+.hero-thumb.is-owned img { filter: none; }
+.hero-display-name {
+  display: inline-flex; align-items: center; gap: 3px;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  color: var(--gold-soft); font-size: 10px;
+}
 .hero-thumb::after {
   content: ""; position: absolute; inset: 45% 0 0;
   background: linear-gradient(180deg, transparent, rgba(11, 15, 24, .75));
@@ -197,6 +205,51 @@ img { display: block; width: 100%; }
   margin-top: 4px; font-size: 11px; color: var(--muted);
 }
 .owned-count { color: var(--owned); font-weight: 600; }
+
+/* 全皮肤：金闪闪流光边框 + 扫光 + 呼吸光晕 */
+.hero-card.is-complete {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--bg-card), var(--bg-card)) padding-box,
+    linear-gradient(115deg, #8a631b 0%, #f2cf78 16%, #fff4c8 28%, #c89634 42%, #ffe9a3 58%, #a97822 76%, #f6d887 90%, #8a631b 100%) border-box;
+  background-size: 100% 100%, 260% 100%;
+  animation: goldBorderFlow 3.2s linear infinite, goldGlow 2.6s ease-in-out infinite;
+}
+.hero-card.is-complete::before {
+  content: "";
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: linear-gradient(115deg, transparent 32%, rgba(255, 236, 176, .10) 45%, rgba(255, 250, 224, .34) 50%, rgba(255, 236, 176, .10) 55%, transparent 68%);
+  background-size: 260% 100%;
+  animation: goldSweep 3.8s ease-in-out infinite;
+}
+.hero-card.is-complete .hero-card-badge.is-complete {
+  background: linear-gradient(115deg, #b9892f, #f9e29b, #d9a441, #fff0b8, #b9892f);
+  background-size: 240% 100%;
+  color: #3b2600;
+  box-shadow: 0 0 12px rgba(246, 208, 110, .6);
+  animation: goldBadgeFlow 2.4s linear infinite;
+}
+.hero-card.is-complete .hero-card-name strong {
+  color: #ffe6a3;
+  text-shadow: 0 0 10px rgba(246, 200, 92, .5);
+}
+.hero-card.is-complete .owned-count { color: #ffdf8a; }
+@keyframes goldBorderFlow {
+  0% { background-position: 0 0, 0% 50%; }
+  100% { background-position: 0 0, 260% 50%; }
+}
+@keyframes goldBadgeFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 240% 50%; }
+}
+@keyframes goldGlow {
+  0%, 100% { box-shadow: 0 0 10px rgba(246, 200, 92, .22), inset 0 0 12px rgba(246, 200, 92, .08); }
+  50% { box-shadow: 0 0 22px rgba(255, 218, 121, .55), inset 0 0 20px rgba(246, 200, 92, .16); }
+}
+@keyframes goldSweep {
+  0%, 18% { background-position: 180% 0; }
+  72%, 100% { background-position: -80% 0; }
+}
 
 /* 皮肤网格 */
 .skin-card {
@@ -237,6 +290,19 @@ img { display: block; width: 100%; }
 }
 .flag-wanted { background: rgba(245, 196, 81, .95); color: #2b1d00; }
 .flag-loved { background: rgba(244, 114, 160, .95); color: #2b0010; }
+.display-set-btn {
+  position: absolute; right: 7px; bottom: 7px; z-index: 3;
+  padding: 3px 7px; border-radius: 7px;
+  font-size: 11px; font-weight: 700;
+  background: rgba(11, 15, 24, .78); color: #d8dee9;
+  border: 1px solid rgba(255, 255, 255, .18);
+  backdrop-filter: blur(6px);
+}
+.display-set-btn.active {
+  background: rgba(226, 190, 122, .95); color: #231800;
+  border-color: rgba(255, 240, 200, .8);
+}
+.skin-card.is-display { border-color: rgba(226, 190, 122, .65); }
 .skin-card-body { padding: 8px 9px 9px; }
 .skin-card-name {
   font-size: 12px; font-weight: 600; line-height: 1.35;
@@ -253,7 +319,8 @@ img { display: block; width: 100%; }
 
 /* 英雄详情 */
 .hero-banner { position: relative; height: 290px; overflow: hidden; background: #141b28; }
-.hero-banner img { height: 100%; object-fit: cover; object-position: center 22%; }
+.hero-banner img { height: 100%; object-fit: cover; object-position: center 22%; transition: filter .2s; }
+.hero-banner.is-unowned img { filter: grayscale(1) contrast(.95); }
 .banner-shade {
   position: absolute; inset: 0;
   background: linear-gradient(180deg, rgba(11, 15, 24, .62) 0%, transparent 28%, rgba(11, 15, 24, .45) 58%, var(--bg) 100%);
@@ -275,6 +342,22 @@ img { display: block; width: 100%; }
 .hero-info { position: absolute; left: 18px; right: 18px; bottom: 12px; }
 .hero-tags { display: flex; gap: 6px; margin-bottom: 6px; }
 .hero-tags span { padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; background: rgba(226, 190, 122, .2); color: var(--gold-soft); border: 1px solid var(--line); }
+.hero-tags .complete-tag {
+  background: linear-gradient(115deg, #b9892f, #f9e29b, #d9a441, #fff0b8, #b9892f);
+  background-size: 240% 100%;
+  color: #3b2600; border-color: rgba(255, 240, 184, .8);
+  box-shadow: 0 0 12px rgba(246, 208, 110, .55);
+  animation: goldBadgeFlow 2.4s linear infinite;
+}
+.hero-banner.is-complete::after {
+  content: "";
+  position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  border: 2px solid rgba(246, 216, 135, .75);
+  box-shadow: inset 0 0 36px rgba(246, 200, 92, .28), 0 0 20px rgba(246, 200, 92, .35);
+  background: linear-gradient(115deg, transparent 34%, rgba(255, 236, 176, .16) 50%, transparent 66%);
+  background-size: 260% 100%;
+  animation: goldSweep 3.8s ease-in-out infinite;
+}
 .hero-name-row { display: flex; align-items: center; gap: 10px; }
 .hero-info h2 { margin: 0; font-size: 26px; letter-spacing: 1px; text-shadow: 0 2px 12px rgba(0,0,0,.6); }
 .hero-love-btn {
@@ -287,6 +370,8 @@ img { display: block; width: 100%; }
 .hero-love-btn.active { background: rgba(244, 114, 160, .25); border-color: #f472a0; }
 .hero-love-btn.active svg { fill: #f472a0; stroke: #f472a0; }
 .hero-info p { margin: 4px 0 0; font-size: 12px; color: #c2cad9; }
+.display-tip { margin-top: 6px; font-size: 11px; color: #c2cad9; }
+.display-tip span#hero-display-name { color: var(--gold-soft); font-weight: 600; }
 .detail-bar { display: flex; justify-content: space-between; align-items: baseline; padding: 8px 16px 12px; font-size: 13px; font-weight: 700; color: var(--gold-soft); }
 .detail-grid { padding-bottom: 16px; }
 
@@ -328,9 +413,9 @@ img { display: block; width: 100%; }
 .viewer-heading h2 { margin: 0; font-size: 19px; }
 .viewer-quote { margin: 8px 0 0; font-size: 12px; color: var(--muted); font-style: italic; }
 .viewer-meta { margin-top: 8px; font-size: 11px; color: #a6b0c3; display: flex; flex-wrap: wrap; gap: 8px; }
-.mark-actions { display: flex; gap: 8px; margin-top: 14px; }
+.mark-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 14px; }
 .mark-btn {
-  flex: 1; height: 44px; border-radius: 11px;
+  height: 42px; border-radius: 11px;
   font-size: 13px; font-weight: 700;
   background: #212b3d; border: 1px solid rgba(255, 255, 255, .1);
   color: #c8d0df; transition: .15s;
@@ -338,6 +423,7 @@ img { display: block; width: 100%; }
 .mark-btn.owned.active { background: rgba(73, 201, 151, .2); border-color: var(--owned); color: #7ce3bc; }
 .mark-btn.wanted.active { background: rgba(245, 196, 81, .18); border-color: var(--wanted); color: #ffdc83; }
 .mark-btn.loved.active { background: rgba(244, 114, 160, .2); border-color: #f472a0; color: #ffb3cf; }
+.mark-btn.display.active { background: rgba(226, 190, 122, .22); border-color: var(--gold-soft); color: #ffe4aa; }
 
 /* 我的收集 */
 .summary-card {

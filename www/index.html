@@ -9,7 +9,7 @@
   <title>王者皮肤图鉴</title>
   <link rel="manifest" href="manifest.webmanifest" />
   <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=16" />
 </head>
 <body>
   <div id="app">
@@ -121,6 +121,7 @@
             </button>
           </div>
           <p id="hero-detail-sub"></p>
+          <div class="display-tip">主页展示：<span id="hero-display-name"></span><span class="hint"> · 点皮肤右下角「展示」更换</span></div>
         </div>
       </div>
       <div class="detail-bar">
@@ -163,6 +164,7 @@
           <button class="mark-btn owned" id="mark-owned" type="button">✓ 已拥有</button>
           <button class="mark-btn wanted" id="mark-wanted" type="button">⭐ 想要</button>
           <button class="mark-btn loved" id="mark-loved" type="button">♥ 置顶</button>
+          <button class="mark-btn display" id="mark-display" type="button">主页展示</button>
         </div>
       </div>
     </section>
@@ -181,8 +183,9 @@
     <div id="toast" class="toast"></div>
   </div>
   <script src="vendor/capacitor.js"></script>
-  <script src="data/catalog.js"></script>
-  <script src="sync.js"></script>
-  <script src="app.js"></script>
+  <script src="data/catalog.js?v=16"></script>
+  <script src="data/skin_classify.js?v=16"></script>
+  <script src="sync.js?v=16"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>
